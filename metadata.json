@@ -1,0 +1,6 @@
+{
+  "name": "Rehire Rate Analyzer",
+  "description": "Analyze employee data from Excel files to calculate rehire rates, track status changes, and view team statistics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
