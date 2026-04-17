@@ -110,9 +110,9 @@ export function Dashboard({ records, selectedBranch }: DashboardProps) {
 
       // If we reach here, `curr` is ACTIVE (!currLeftReason)
       if (!prev) {
-        // Was not in previous month AT ALL. Were they in an older month?
+        // Was not in previous month AT ALL (or transferred branch). Were they in an older month ANYWHERE?
         const [currMonth, currYear] = [curr.month, curr.year];
-        const existedBefore = filteredRecords.some(r => {
+        const existedBefore = records.some(r => {
           const codeMatch = r.empCode === curr.empCode;
           const nameMatch = r.employeeName.toLowerCase().trim() === curr.employeeName.toLowerCase().trim();
           if (!codeMatch && !nameMatch) return false;
@@ -222,13 +222,13 @@ export function Dashboard({ records, selectedBranch }: DashboardProps) {
       }
       const prevMonth = MONTHS[prevMonthIdx];
       
-      const prevRecord = filteredRecords.find(r => 
+      const prevRecord = records.find(r => 
         (r.empCode === curr.empCode || r.employeeName.toLowerCase().trim() === curr.employeeName.toLowerCase().trim()) 
         && r.month === prevMonth && r.year === prevYear
       );
 
       // Check if they existed in ANY older month
-      const existedBefore = filteredRecords.some(r => {
+      const existedBefore = records.some(r => {
         const matchCode = r.empCode === curr.empCode;
         const matchName = r.employeeName.toLowerCase().trim() === curr.employeeName.toLowerCase().trim();
         if (!matchCode && !matchName) return false;
@@ -265,7 +265,7 @@ export function Dashboard({ records, selectedBranch }: DashboardProps) {
       yearlyRehireRate,
       selectedYear
     };
-  }, [currentMonthRecords, previousMonthRecords, filteredRecords, selectedMonthYear]);
+  }, [currentMonthRecords, previousMonthRecords, filteredRecords, records, selectedMonthYear]);
 
   const chartData = Object.entries(analysis.teamStats).map(([name, count]) => ({
     name,

@@ -82,15 +82,15 @@ export default function App() {
       if (newRecords.length === 0) {
         setError('No valid data found in the selected sheets (INVNT CAPE TOWN, ALPHA).');
       } else {
-        const newMonthYears = new Set(newRecords.map(r => `${r.month}-${r.year}`));
+        const newBranchMonthYears = new Set(newRecords.map(r => `${r.branch}|${r.month}|${r.year}`));
 
         // If connected to Supabase, sync to cloud
         if (supabase) {
           setSyncing(true);
-          // Delete old overlapping data for these specific months
-          for (const my of newMonthYears) {
-            const [m, y] = my.split('-');
-            await supabase.from('monthly_rosters').delete().match({ month: m, year: parseInt(y) });
+          // Delete old overlapping data for these specific branch/month/year combos
+          for (const bmy of newBranchMonthYears) {
+            const [b, m, y] = bmy.split('|');
+            await supabase.from('monthly_rosters').delete().match({ branch: b, month: m, year: parseInt(y) });
           }
           
           // Insert in batches of 500 to prevent payload too large errors
@@ -106,7 +106,7 @@ export default function App() {
         }
 
         setRecords(prev => {
-          const filtered = prev.filter(r => !newMonthYears.has(`${r.month}-${r.year}`));
+          const filtered = prev.filter(r => !newBranchMonthYears.has(`${r.branch}|${r.month}|${r.year}`));
           return [...filtered, ...newRecords];
         });
       }
